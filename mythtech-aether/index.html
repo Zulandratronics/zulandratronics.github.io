@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MYTHTECH AETHER — Volume I (Hybrid Edition) · Sanctuary BC Companion</title>
+  <style>
+    :root {
+      --bg: #0b0e14;
+      --panel: #121720;
+      --panel-2: #18202c;
+      --border: #263040;
+      --text: #e2e8f0;
+      --muted: #8a97ab;
+      --gold: #d2ac6a;
+      --accent: #7aa2f7;
+      --sage: #6fae87;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Georgia, "Times New Roman", serif;
+      padding-bottom: 98px;
+    }
+    .sans { font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+    header {
+      padding: 18px 26px 14px;
+      border-bottom: 1px solid var(--border);
+      background: linear-gradient(180deg, #121822 0%, #0b0e14 100%);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+    }
+    .brand h1 { margin: 0; font-size: 1.35rem; letter-spacing: 0.14em; font-weight: 600; }
+    .brand .sub { margin-top: 4px; font-size: 0.82rem; color: var(--gold); letter-spacing: 0.04em; }
+    .mode-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .mode-bar a.hub-link {
+      display: inline-flex;
+      align-items: center;
+      background: var(--panel-2);
+      color: var(--gold);
+      border: 1px solid rgba(210, 172, 106, 0.45);
+      border-radius: 6px;
+      padding: 7px 12px;
+      font-size: 0.83rem;
+      font-family: ui-sans-serif, system-ui, sans-serif;
+      text-decoration: none;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .mode-bar a.hub-link:hover { border-color: var(--gold); background: #262118; }
+    .static-companion-bar {
+      display: none;
+      max-width: 1180px;
+      margin: 14px auto 0;
+      padding: 12px 24px;
+    }
+    .static-companion-bar.visible { display: block; }
+    .static-companion-inner {
+      background: linear-gradient(135deg, #131c1b 0%, #131722 100%);
+      border: 1px solid rgba(111, 174, 135, 0.35);
+      border-radius: 8px;
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+    .static-companion-inner a {
+      color: var(--sage);
+      text-decoration: none;
+      border: 1px solid rgba(111, 174, 135, 0.45);
+      border-radius: 6px;
+      padding: 6px 11px;
+      font-weight: 600;
+    }
+    .static-companion-inner a.gold-btn {
+      color: var(--gold);
+      border-color: rgba(210, 172, 106, 0.5);
+    }
+    .static-companion-inner a:hover { background: rgba(255, 255, 255, 0.05); }
+    button, input, select {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 7px 12px;
+      font-size: 0.83rem;
+      font-family: ui-sans-serif, system-ui, sans-serif;
+    }
+    button { cursor: pointer; transition: border-color 0.15s, background 0.15s; }
+    button:hover { border-color: var(--gold); }
+    button.active { background: #262118; border-color: var(--gold); color: var(--gold); }
+    button.sage { border-color: var(--sage); color: var(--sage); }
+    button.sage.active { background: #162920; }
+    nav.suites {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 12px 26px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      align-items: center;
+    }
+    .suite-hero {
+      max-width: 1180px;
+      margin: 22px auto 12px;
+      padding: 0 24px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 14px;
+    }
+    .suite-hero h2 { margin: 0; font-size: 1.42rem; font-weight: 500; }
+    .suite-hero .kicker { color: var(--gold); font-size: 0.78rem; letter-spacing: 0.14em; text-transform: uppercase; margin-bottom: 4px; }
+    .suite-hero p { margin: 6px 0 0; color: var(--muted); font-size: 0.95rem; font-style: italic; }
+    .human-pill {
+      display: inline-block;
+      margin-left: 8px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--sage);
+      color: var(--sage);
+      font-size: 0.72rem;
+      letter-spacing: 0.06em;
+      vertical-align: middle;
+    }
+
+    /* Gallery Grid */
+    .gallery-grid {
+      max-width: 1180px;
+      margin: 16px auto 32px;
+      padding: 0 24px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(225px, 1fr));
+      gap: 18px;
+    }
+    .plate-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.18s ease, border-color 0.18s ease;
+    }
+    .plate-card.human { border-color: rgba(111, 174, 135, 0.45); }
+    .plate-card:hover { transform: translateY(-2px); border-color: var(--gold); }
+    .plate-card img {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      object-fit: cover;
+      display: block;
+      background: #080a0f;
+    }
+    .plate-cap { padding: 10px 12px; }
+    .plate-num { font-size: 0.73rem; color: var(--gold); letter-spacing: 0.08em; text-transform: uppercase; }
+    .plate-num.human { color: var(--sage); }
+    .plate-note { font-size: 0.81rem; color: var(--muted); margin-top: 4px; line-height: 1.4; }
+
+    /* Book Flip-Through Spread Mode */
+    .book-stage {
+      max-width: 1160px;
+      margin: 18px auto 32px;
+      padding: 0 20px;
+      display: none;
+    }
+    .book-stage.visible { display: block; }
+    .spread {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      background: #05070a;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+    @media (max-width: 820px) { .spread { grid-template-columns: 1fr; } }
+    .book-page {
+      aspect-ratio: 1 / 1;
+      background: #0c0f14;
+      border: 1px solid #1e2633;
+      border-radius: 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 26px;
+      text-align: center;
+    }
+    .book-page img {
+      max-width: 86%;
+      max-height: 82%;
+      object-fit: contain;
+      border: 1px solid #263040;
+      box-shadow: 0 10px 28px rgba(0,0,0,0.45);
+    }
+    .book-page .p-label { margin-top: 12px; font-size: 0.75rem; color: var(--gold); letter-spacing: 0.1em; }
+    .book-page .p-note { margin-top: 4px; font-size: 0.81rem; color: var(--muted); max-width: 88%; }
+    .book-controls {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 12px;
+      margin-top: 14px;
+      flex-wrap: wrap;
+    }
+
+    /* Fullscreen Darkroom Lightbox */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(6, 8, 12, 0.95);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 60;
+      padding: 24px 24px 102px;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox img {
+      max-width: 90vw;
+      max-height: 74vh;
+      object-fit: contain;
+      border: 1px solid var(--border);
+      box-shadow: 0 20px 60px rgba(0,0,0,0.7);
+    }
+    .lb-meta { margin-top: 14px; text-align: center; max-width: 720px; }
+    .lb-nav { position: absolute; top: 16px; right: 22px; display: flex; gap: 8px; }
+
+    /* Audio Soundtrack Dock */
+    .audio-dock {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(15, 20, 29, 0.98);
+      border-top: 1px solid var(--border);
+      padding: 10px 18px;
+      display: none;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 9px;
+      z-index: 70;
+      backdrop-filter: blur(8px);
+    }
+    .audio-dock.connected { display: flex; }
+    .dock-cover {
+      width: 40px; height: 40px; object-fit: cover;
+      border-radius: 6px; border: 1px solid var(--border); display: none;
+    }
+    .now-playing { min-width: 190px; max-width: 280px; }
+    .now-playing .np-title { font-size: 0.84rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .now-playing .np-sub { font-size: 0.72rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    audio#player { height: 34px; flex: 1; min-width: 200px; }
+
+    /* Drawers */
+    .drawer {
+      position: fixed;
+      right: 18px;
+      bottom: 82px;
+      width: min(470px, 92vw);
+      max-height: 65vh;
+      background: var(--panel);
+      border: 1px solid var(--gold);
+      border-radius: 10px;
+      box-shadow: 0 18px 50px rgba(0,0,0,0.65);
+      display: none;
+      flex-direction: column;
+      z-index: 80;
+      overflow: hidden;
+    }
+    .drawer.open { display: flex; }
+    .drawer-head {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .drawer-body { overflow-y: auto; padding: 10px 14px; }
+    .track-row {
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      margin-bottom: 6px;
+      cursor: pointer;
+      background: var(--panel-2);
+    }
+    .track-row:hover { border-color: var(--gold); }
+    .track-row.playing { border-color: var(--sage); background: #162620; }
+    .track-row .rt { font-size: 0.84rem; font-weight: 600; }
+    .track-row .rm { font-size: 0.73rem; color: var(--muted); margin-top: 2px; }
+    .links-footer {
+      max-width: 1180px;
+      margin: 20px auto 30px;
+      padding: 16px 24px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+    .links-footer a { color: var(--gold); text-decoration: none; }
+    .links-footer a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>MYTHTECH AETHER</h1>
+      <div class="sub sans" id="brandSub">VOLUME I · HYBRID EDITION · HUMAN-AUTHORED + GENERATIVE CODEX</div>
+    </div>
+    <div class="mode-bar">
+      <a class="hub-link" href="../">← All Works (Hub)</a>
+      <button id="galleryModeBtn" class="active">7-Room Gallery</button>
+      <button id="bookModeBtn">Book Flip-Through (8.5×8.5)</button>
+      <button id="sanctuaryDrawerBtn" class="sage" style="display:none;">Sanctuary BC (17 Tracks)</button>
+      <button id="epDrawerBtn" style="display:none;">Pinned Suite Soundtrack</button>
+    </div>
+  </header>
+
+  <nav class="suites sans" id="suiteNav"></nav>
+  <div class="static-companion-bar sans" id="staticCompanionBar">
+    <div class="static-companion-inner">
+      <div>
+        <strong style="color:var(--text);">MYTHTECH AETHER: Volume I</strong> · 72 plates (15 human-authored in Suites IV–V) paired with
+        <strong style="color:var(--sage);">Tragic Aeon — Sanctuary BC</strong>.
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+        <a href="https://zutelevision.bandcamp.com" target="_blank" rel="noopener">▶ Listen: Sanctuary BC (Bandcamp)</a>
+        <a id="galleryKdpLink" class="gold-btn" href="../#books" style="display:none;" target="_blank" rel="noopener">Print Paperback (Amazon KDP)</a>
+        <a class="gold-btn" href="../">Books, Music & Tools Hub</a>
+      </div>
+    </div>
+  </div>
+  <section class="suite-hero" id="suiteHero"></section>
+  <main class="gallery-grid" id="galleryGrid"></main>
+
+  <section class="book-stage" id="bookStage">
+    <div class="spread" id="bookSpread"></div>
+    <div class="book-controls sans">
+      <button id="prevSpreadBtn">← Prev Spread</button>
+      <span id="spreadCounter" style="color:var(--muted);font-size:0.84rem;"></span>
+      <button id="nextSpreadBtn">Next Spread →</button>
+      <button id="autoFlipBtn">Auto-Flip (8s)</button>
+    </div>
+  </section>
+
+  <footer class="links-footer sans" id="linksFooter"></footer>
+
+  <div class="lightbox" id="lightbox">
+    <div class="lb-nav sans">
+      <button id="lbPrev">← Prev</button>
+      <button id="lbNext">Next →</button>
+      <button id="lbClose">Close (Esc)</button>
+    </div>
+    <img id="lbImg" src="" alt="" />
+    <div class="lb-meta">
+      <div class="plate-num sans" id="lbTitle"></div>
+      <div class="plate-note" id="lbNote" style="font-size:0.95rem;color:var(--text);"></div>
+    </div>
+  </div>
+
+  <!-- Soundtrack Dock (Sanctuary BC + Remi 6,879 Archive) -->
+  <div class="audio-dock sans" id="audioDock">
+    <img id="dockCover" class="dock-cover" src="" alt="Sanctuary BC" />
+    <div class="now-playing">
+      <div class="np-title" id="npTitle">Ready — Play Sanctuary BC or Shuffle Remi</div>
+      <div class="np-sub" id="npSub">Tragic Aeon · Sanctuary BC (17-Track Trip-Hop Companion)</div>
+    </div>
+    <audio id="player" controls></audio>
+    <button id="playSanctuaryBtn" class="sage" style="display:none;">▶ Sanctuary BC</button>
+    <button id="nextSanctuaryBtn" style="display:none;" title="Next Sanctuary BC track">⏭</button>
+    <button id="shuffleMoodBtn" style="display:none;">Shuffle Remi</button>
+    <button id="searchDrawerBtn" style="display:none;">Remi 6,879</button>
+    <button id="pinTrackBtn" disabled>Pin to Suite</button>
+    <label style="font-size:0.76rem;color:var(--muted);display:flex;align-items:center;gap:4px;">
+      <input type="checkbox" id="autoNextToggle" checked /> Auto-Next
+    </label>
+  </div>
+
+  <!-- Sanctuary BC 17-Track Album Drawer -->
+  <div class="drawer sans" id="sanctuaryDrawer">
+    <div class="drawer-head">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <img id="drawerCover" src="/api/sanctuary/cover" alt="" style="width:36px;height:36px;border-radius:5px;object-fit:cover;display:none;" />
+        <div>
+          <strong>Tragic Aeon — Sanctuary BC</strong>
+          <div style="font-size:0.74rem;color:var(--muted);">17-Track Atmospheric Trip-Hop Companion Album</div>
+        </div>
+      </div>
+      <button id="closeSanctuaryDrawer">✕</button>
+    </div>
+    <div class="drawer-body" id="sanctuaryList"></div>
+  </div>
+
+  <!-- Remi 6,879 Search Drawer -->
+  <div class="drawer sans" id="searchDrawer">
+    <div class="drawer-head">
+      <input type="search" id="remiSearchInput" placeholder="Search Remi titles, tags, lyrics..." style="flex:1;" />
+      <label style="font-size:0.76rem;color:var(--muted);display:flex;align-items:center;gap:4px;">
+        <input type="checkbox" id="remiLikedOnly" checked /> Liked
+      </label>
+      <button id="closeSearchDrawer">✕</button>
+    </div>
+    <div class="drawer-body" id="remiSearchResults"></div>
+  </div>
+
+  <!-- Pinned 7-Suite Soundtrack Drawer -->
+  <div class="drawer sans" id="epDrawer">
+    <div class="drawer-head">
+      <strong>Pinned 7-Suite Soundtrack</strong>
+      <div style="display:flex;gap:6px;">
+        <button id="exportEpBtn" class="sage">Export Tracklist</button>
+        <button id="closeEpDrawer">✕</button>
+      </div>
+    </div>
+    <div class="drawer-body" id="epBody"></div>
+  </div>
+
+<script>
+const state = {
+  manifest: null,
+  activeSuite: 'suite-1',
+  mode: 'gallery',
+  lbIndex: 0,
+  spreadIndex: 0,
+  bookPages: [],
+  autoFlipTimer: null,
+  remiConnected: false,
+  sanctuaryConnected: false,
+  sanctuaryTracks: [],
+  sanctuaryIndex: 0,
+  soundtrack: {},
+  currentTrack: null,
+};
+
+function esc(s) {
+  return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function fmtDur(sec) {
+  if (!sec) return '';
+  const s = Math.round(sec);
+  return `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
+}
+function imgSrc(url) {
+  const v = state.manifest?.buildVersion || 1;
+  return `${url}?v=${v}`;
+}
+
+async function init() {
+  state.manifest = await (await fetch('manifest.json?v=' + Date.now())).json();
+  document.getElementById('brandSub').textContent =
+    `VOLUME I · ${state.manifest.volumePlateCount} PLATES (${state.manifest.humanOnlyPlates} HUMAN-AUTHORED) · 7 SUITES · SANCTUARY BC COMPANION`;
+  buildBookPages();
+  renderSuiteNav();
+  renderLinks();
+  renderSuite();
+
+  try {
+    const st = await (await fetch('/api/status')).json();
+    state.remiConnected = Boolean(st.remiConnected);
+    state.sanctuaryConnected = Boolean(st.sanctuaryConnected);
+    state.sanctuaryTracks = st.sanctuaryTracks || [];
+    state.soundtrack = st.soundtrack || {};
+
+    if (state.sanctuaryConnected || state.remiConnected) {
+      document.getElementById('audioDock').classList.add('connected');
+      document.getElementById('epDrawerBtn').style.display = 'inline-block';
+    }
+    if (state.sanctuaryConnected) {
+      document.getElementById('sanctuaryDrawerBtn').style.display = 'inline-block';
+      document.getElementById('playSanctuaryBtn').style.display = 'inline-block';
+      document.getElementById('nextSanctuaryBtn').style.display = 'inline-block';
+      if (st.sanctuaryCover) {
+        const dc = document.getElementById('dockCover');
+        dc.src = '/api/sanctuary/cover';
+        dc.style.display = 'block';
+        document.getElementById('drawerCover').style.display = 'block';
+      }
+      renderSanctuaryList();
+      // Pre-load Track 01 silently (ready to play with 1 click)
+      if (state.sanctuaryTracks.length > 0) {
+        loadTrack(state.sanctuaryTracks[0], false);
+      }
+    }
+    if (state.remiConnected) {
+      document.getElementById('shuffleMoodBtn').style.display = 'inline-block';
+      document.getElementById('searchDrawerBtn').style.display = 'inline-block';
+    }
+    renderSuite();
+    renderEpDrawer();
+  } catch (_) {
+    // Pure static mode (GitHub Pages): show calm public companion bar
+    document.getElementById('staticCompanionBar').classList.add('visible');
+    try {
+      const sl = await (await fetch('../site-links.json?v=' + Date.now())).json();
+      if (sl.mythtechAetherVol1Kdp) {
+        const kdp = document.getElementById('galleryKdpLink');
+        kdp.href = sl.mythtechAetherVol1Kdp;
+        kdp.style.display = 'inline-block';
+      }
+    } catch (__) {}
+  }
+}
+
+function buildBookPages() {
+  const m = state.manifest;
+  const byNum = Object.fromEntries(m.plates.map(p => [p.number, p]));
+  const pages = [
+    { kind: 'title', title: 'MYTHTECH AETHER', kicker: `VOLUME I · ${m.volumePlateCount} PLATES · HYBRID EDITION`, subtitle: 'A Visual Codex of Cognitive Navigation', footer: m.author },
+    { kind: 'note', title: 'Hybrid Edition Note', body: `Suites IV and V (Plates 13–27 — ${m.humanOnlyPlates} plates: circuit tapestries, green leaf rotor, red anchor, pink wheel, and optical seals) are 100% human-authored original works. Companion Soundtrack: Tragic Aeon — Sanctuary BC.` },
+  ];
+  for (const s of m.suites) {
+    if (pages.length % 2 === 1) pages.push({ kind: 'blank' });
+    pages.push({ kind: 'suite', suite: s });
+    for (const pno of s.plates) {
+      if (byNum[pno]) pages.push({ kind: 'plate', plate: byNum[pno], suite: s });
+    }
+  }
+  if (pages.length % 2 === 1) pages.push({ kind: 'blank' });
+  state.bookPages = pages;
+}
+
+function renderSuiteNav() {
+  const nav = document.getElementById('suiteNav');
+  const btns = state.manifest.suites.map(s => `
+    <button data-suite="${esc(s.id)}" class="${state.activeSuite===s.id?'active':''} ${s.humanOnly?'sage':''}">
+      Suite ${esc(s.roman)} (${s.plates.length})${s.humanOnly?' · Human':''}
+    </button>
+  `);
+  btns.push(`<button data-suite="all" class="${state.activeSuite==='all'?'active':''}">All ${state.manifest.volumePlateCount} Plates</button>`);
+  nav.innerHTML = btns.join('');
+  nav.querySelectorAll('button').forEach(b => {
+    b.addEventListener('click', () => {
+      state.activeSuite = b.dataset.suite;
+      renderSuiteNav();
+      renderSuite();
+      if (state.mode === 'book' && state.activeSuite !== 'all') {
+        const idx = state.bookPages.findIndex(p => p.kind === 'suite' && p.suite.id === state.activeSuite);
+        if (idx >= 0) { state.spreadIndex = Math.floor(idx / 2); renderSpread(); }
+      }
+    });
+  });
+}
+
+function activePlates() {
+  if (state.activeSuite === 'all') return state.manifest.plates;
+  return state.manifest.plates.filter(p => p.suiteId === state.activeSuite);
+}
+
+function renderSuite() {
+  const hero = document.getElementById('suiteHero');
+  const grid = document.getElementById('galleryGrid');
+  const s = state.manifest.suites.find(x => x.id === state.activeSuite);
+  const pin = state.soundtrack[state.activeSuite];
+
+  if (s) {
+    const defTrack = state.sanctuaryTracks.find(t => t.number === s.defaultSanctuaryTrack);
+    const activeTune = pin || defTrack;
+    hero.innerHTML = `
+      <div>
+        <div class="kicker sans">
+          Suite ${esc(s.roman)} · Plates ${String(Math.min(...s.plates)).padStart(2,'0')}–${String(Math.max(...s.plates)).padStart(2,'0')}
+          ${s.humanOnly ? `<span class="human-pill">100% Human-Authored</span>` : ''}
+        </div>
+        <h2>${esc(s.title)}</h2>
+        <p>${esc(s.subtitle)}</p>
+      </div>
+      ${activeTune ? `
+        <div class="sans" style="font-size:0.82rem;color:var(--muted);text-align:right;">
+          ${pin ? 'Pinned Tune:' : 'Suggested Sanctuary BC Pairing:'}
+          <strong style="color:var(--sage);">${esc(activeTune.title)}</strong>
+          <button id="playSuiteTuneBtn" class="sage" style="margin-left:6px;">▶ Play</button>
+        </div>
+      ` : ''}
+    `;
+    const btn = document.getElementById('playSuiteTuneBtn');
+    if (btn && activeTune) {
+      btn.addEventListener('click', () => loadTrack(activeTune, true));
+    }
+  } else {
+    hero.innerHTML = `
+      <div>
+        <div class="kicker sans">Complete Hybrid Exhibition · Volume I</div>
+        <h2>All ${state.manifest.volumePlateCount} Curated Plates (Suites I–VII)</h2>
+        <p>${state.manifest.humanOnlyPlates} human-authored original plates (Suites IV–V) woven seamlessly with generative suites.</p>
+      </div>
+    `;
+  }
+
+  const plates = activePlates();
+  grid.innerHTML = plates.map((p, idx) => `
+    <article class="plate-card ${p.humanOnly?'human':''}" data-idx="${idx}">
+      <img src="${esc(imgSrc(p.thumbUrl))}" alt="${esc(p.label)}" loading="lazy" />
+      <div class="plate-cap">
+        <div class="plate-num sans ${p.humanOnly?'human':''}">Suite ${esc(p.suiteRoman)} · ${esc(p.label)}${p.humanOnly?' · Human':''}</div>
+        <div class="plate-note">${esc(p.note)}</div>
+      </div>
+    </article>
+  `).join('');
+
+  grid.querySelectorAll('.plate-card').forEach(el => {
+    el.addEventListener('click', () => openLightbox(Number(el.dataset.idx)));
+  });
+
+  updatePinButtonLabel();
+}
+
+function openLightbox(idx) {
+  const plates = activePlates();
+  state.lbIndex = (idx + plates.length) % plates.length;
+  const p = plates[state.lbIndex];
+  document.getElementById('lbImg').src = imgSrc(p.imageUrl);
+  document.getElementById('lbTitle').textContent =
+    `SUITE ${p.suiteRoman} · ${p.label}${p.humanOnly?' · 100% HUMAN-AUTHORED':''} · ${p.suiteTitle}`;
+  document.getElementById('lbNote').textContent = p.note;
+  document.getElementById('lightbox').classList.add('open');
+}
+function closeLightbox() { document.getElementById('lightbox').classList.remove('open'); }
+
+function renderBookPageHTML(p) {
+  if (!p || p.kind === 'blank') return `<div class="book-page"></div>`;
+  if (p.kind === 'title') {
+    return `<div class="book-page">
+      <div class="sans" style="color:var(--gold);letter-spacing:0.14em;font-size:0.78rem;">${esc(p.kicker)}</div>
+      <h2 style="font-size:1.7rem;letter-spacing:0.1em;margin:18px 0 10px;">${esc(p.title)}</h2>
+      <div style="width:80px;height:1px;background:var(--gold);margin:10px auto 16px;"></div>
+      <div style="color:var(--muted);font-style:italic;">${esc(p.subtitle)}</div>
+      <div class="sans" style="margin-top:20px;font-size:0.78rem;color:var(--sage);">Soundtrack: Tragic Aeon — Sanctuary BC</div>
+      <div class="sans" style="margin-top:34px;font-size:0.78rem;color:var(--muted);letter-spacing:0.08em;">${esc(p.footer)}</div>
+    </div>`;
+  }
+  if (p.kind === 'note') {
+    return `<div class="book-page">
+      <div class="sans" style="color:var(--gold);letter-spacing:0.12em;font-size:0.78rem;margin-bottom:14px;">${esc(p.title)}</div>
+      <p style="color:var(--muted);max-width:82%;line-height:1.7;font-size:0.93rem;">${esc(p.body)}</p>
+    </div>`;
+  }
+  if (p.kind === 'suite') {
+    const s = p.suite;
+    return `<div class="book-page">
+      <div class="sans" style="color:var(--gold);letter-spacing:0.14em;font-size:0.84rem;">SUITE ${esc(s.roman)}</div>
+      <h2 style="font-size:1.38rem;margin:14px 0 10px;max-width:84%;">${esc(s.title)}</h2>
+      <div style="width:64px;height:1px;background:var(--gold);margin:10px auto 14px;"></div>
+      <p style="color:var(--muted);font-style:italic;max-width:80%;">${esc(s.subtitle)}</p>
+      ${s.humanOnly ? `<div class="sans" style="margin-top:14px;color:var(--sage);font-size:0.75rem;letter-spacing:0.08em;">100% HUMAN-AUTHORED ORIGINAL ARTWORK</div>` : ''}
+    </div>`;
+  }
+  const pl = p.plate;
+  return `<div class="book-page">
+    <img src="${esc(imgSrc(pl.imageUrl))}" alt="${esc(pl.label)}" />
+    <div class="p-label sans" style="${pl.humanOnly?'color:var(--sage)':''}">SUITE ${esc(pl.suiteRoman)} · ${esc(pl.label)}${pl.humanOnly?' · HUMAN-AUTHORED':''}</div>
+    <div class="p-note">${esc(pl.note)}</div>
+  </div>`;
+}
+
+function renderSpread() {
+  const maxSpreads = Math.ceil(state.bookPages.length / 2);
+  state.spreadIndex = Math.max(0, Math.min(state.spreadIndex, maxSpreads - 1));
+  const left = state.bookPages[state.spreadIndex * 2];
+  const right = state.bookPages[state.spreadIndex * 2 + 1];
+  document.getElementById('bookSpread').innerHTML = renderBookPageHTML(left) + renderBookPageHTML(right);
+  document.getElementById('spreadCounter').textContent = `Spread ${state.spreadIndex + 1} of ${maxSpreads} (pp. ${state.spreadIndex*2 + 1}–${state.spreadIndex*2 + 2})`;
+}
+
+function setMode(mode) {
+  state.mode = mode;
+  document.getElementById('galleryModeBtn').classList.toggle('active', mode === 'gallery');
+  document.getElementById('bookModeBtn').classList.toggle('active', mode === 'book');
+  document.getElementById('galleryGrid').style.display = mode === 'gallery' ? 'grid' : 'none';
+  document.getElementById('bookStage').classList.toggle('visible', mode === 'book');
+  if (mode === 'book') renderSpread();
+}
+
+function renderLinks() {
+  const l = state.manifest.links;
+  document.getElementById('linksFooter').innerHTML = `
+    <div>© 2026 ${esc(state.manifest.author)} · Hybrid Visual Codex + Sanctuary BC Companion</div>
+    <div style="display:flex;gap:14px;flex-wrap:wrap;">
+      <a href="../">← Front Door Hub</a>
+      <a href="${esc(l.indigoNoise)}" target="_blank" rel="noopener">IndigoNoise (Amazon)</a>
+      <a href="${esc(l.theHouseIsClosed)}" target="_blank" rel="noopener">The House is Closed (Amazon)</a>
+      <a href="${esc(l.bandcamp)}" target="_blank" rel="noopener">ZuTelevision (Bandcamp)</a>
+      <a href="https://zulandratronics.github.io/mckenna-coherence-suite/" target="_blank" rel="noopener">McKenna Suite</a>
+      <a href="https://zulandratronics.github.io/counterweight/" target="_blank" rel="noopener">Counterweight</a>
+      <a href="https://zulandratronics.github.io/Taco-AI-File-Sorter/" target="_blank" rel="noopener">Taco AI File Sorter</a>
+    </div>
+  `;
+}
+
+// --- Audio & Sanctuary BC Controls ---
+function loadTrack(track, autoPlay = true) {
+  if (!track) return;
+  state.currentTrack = track;
+  if (track.source === 'sanctuary') {
+    const idx = state.sanctuaryTracks.findIndex(t => t.id === track.id);
+    if (idx >= 0) state.sanctuaryIndex = idx;
+  }
+  const meta = track.source === 'sanctuary'
+    ? `Track ${String(track.number).padStart(2,'0')} · Tragic Aeon — Sanctuary BC`
+    : `${track.model || ''} ${fmtDur(track.duration)} · ${track.tags || ''}`;
+  document.getElementById('npTitle').textContent = track.title;
+  document.getElementById('npSub').textContent = meta;
+
+  const audio = document.getElementById('player');
+  audio.src = track.audioUrl || `/api/remi/audio/${encodeURIComponent(track.id)}`;
+  if (autoPlay) audio.play().catch(() => {});
+  updatePinButtonLabel();
+  renderSanctuaryList();
+}
+
+function renderSanctuaryList() {
+  const box = document.getElementById('sanctuaryList');
+  if (!box) return;
+  box.innerHTML = state.sanctuaryTracks.map((t, idx) => `
+    <div class="track-row ${state.currentTrack?.id === t.id ? 'playing' : ''}" data-sidx="${idx}">
+      <div class="rt">${String(t.number).padStart(2,'0')} · ${esc(t.title)}</div>
+      <div class="rm">Tragic Aeon · Sanctuary BC (Atmospheric Trip-Hop)</div>
+    </div>
+  `).join('');
+  box.querySelectorAll('.track-row').forEach(el => {
+    el.addEventListener('click', () => loadTrack(state.sanctuaryTracks[Number(el.dataset.sidx)], true));
+  });
+}
+
+function updatePinButtonLabel() {
+  const btn = document.getElementById('pinTrackBtn');
+  const s = state.manifest?.suites?.find(x => x.id === state.activeSuite);
+  if (!s || !state.currentTrack) {
+    btn.disabled = true;
+    btn.textContent = s ? `Pin to Suite ${s.roman}` : 'Select Suite';
+    return;
+  }
+  btn.disabled = false;
+  btn.textContent = `Pin to Suite ${s.roman}`;
+}
+
+async function shuffleRemi() {
+  const s = state.manifest.suites.find(x => x.id === state.activeSuite);
+  const qs = new URLSearchParams({ liked: '1' });
+  if (s && s.moodHint) qs.set('mood', s.moodHint);
+  const res = await (await fetch('/api/remi/random?' + qs.toString())).json();
+  if (res.track) loadTrack(res.track, true);
+}
+
+async function searchRemi() {
+  const q = document.getElementById('remiSearchInput').value.trim();
+  const liked = document.getElementById('remiLikedOnly').checked ? '1' : '0';
+  const res = await (await fetch(`/api/remi/tracks?q=${encodeURIComponent(q)}&liked=${liked}`)).json();
+  const box = document.getElementById('remiSearchResults');
+  box.innerHTML = (res.items || []).map((t, i) => `
+    <div class="track-row" data-idx="${i}">
+      <div class="rt">${esc(t.title)} <span style="color:var(--muted);font-weight:400;">· ${esc(t.model)} · ${fmtDur(t.duration)} ${t.isLiked?'★':''}</span></div>
+      <div class="rm">${esc((t.tags || '').slice(0, 120))}</div>
+    </div>
+  `).join('') || '<div style="color:var(--muted);padding:12px;">No matching tracks found.</div>';
+
+  box.querySelectorAll('.track-row').forEach(el => {
+    el.addEventListener('click', () => loadTrack(res.items[Number(el.dataset.idx)], true));
+  });
+}
+
+function renderEpDrawer() {
+  const box = document.getElementById('epBody');
+  box.innerHTML = state.manifest.suites.map(s => {
+    const pin = state.soundtrack[s.id];
+    return `
+      <div class="track-row" style="cursor:default;">
+        <div class="rt" style="color:var(--gold);">Suite ${esc(s.roman)} — ${esc(s.title)}</div>
+        ${pin
+          ? `<div class="rm" style="color:var(--text);margin-top:4px;display:flex;justify-content:space-between;align-items:center;gap:8px;">
+               <span>${esc(pin.title)} (${esc(pin.album || pin.model || 'Remi')})</span>
+               <span>
+                 <button data-play-suite="${esc(s.id)}" style="padding:3px 8px;">▶</button>
+                 <button data-clear-suite="${esc(s.id)}" style="padding:3px 8px;">✕</button>
+               </span>
+             </div>`
+          : `<div class="rm">Unassigned — play any Sanctuary BC or Remi track and click Pin.</div>`
+        }
+      </div>
+    `;
+  }).join('');
+
+  box.querySelectorAll('[data-play-suite]').forEach(b => {
+    b.addEventListener('click', () => loadTrack(state.soundtrack[b.dataset.playSuite], true));
+  });
+  box.querySelectorAll('[data-clear-suite]').forEach(b => {
+    b.addEventListener('click', async () => {
+      const res = await (await fetch('/api/soundtrack/pin', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ suiteId: b.dataset.clearSuite, track: null })
+      })).json();
+      if (res.ok) { state.soundtrack = res.soundtrack; renderEpDrawer(); renderSuite(); }
+    });
+  });
+}
+
+function openOnlyDrawer(id) {
+  ['sanctuaryDrawer', 'searchDrawer', 'epDrawer'].forEach(d => {
+    const el = document.getElementById(d);
+    if (d === id) el.classList.toggle('open');
+    else el.classList.remove('open');
+  });
+}
+
+// Auto-advance through Sanctuary BC when a track ends
+document.getElementById('player').addEventListener('ended', () => {
+  if (!document.getElementById('autoNextToggle').checked) return;
+  if (state.currentTrack?.source === 'sanctuary' && state.sanctuaryTracks.length > 0) {
+    state.sanctuaryIndex = (state.sanctuaryIndex + 1) % state.sanctuaryTracks.length;
+    loadTrack(state.sanctuaryTracks[state.sanctuaryIndex], true);
+  } else {
+    document.getElementById('player').play().catch(() => {});
+  }
+});
+
+// Wire controls
+document.getElementById('galleryModeBtn').addEventListener('click', () => setMode('gallery'));
+document.getElementById('bookModeBtn').addEventListener('click', () => setMode('book'));
+document.getElementById('prevSpreadBtn').addEventListener('click', () => { state.spreadIndex--; renderSpread(); });
+document.getElementById('nextSpreadBtn').addEventListener('click', () => { state.spreadIndex++; renderSpread(); });
+document.getElementById('autoFlipBtn').addEventListener('click', (e) => {
+  if (state.autoFlipTimer) {
+    clearInterval(state.autoFlipTimer);
+    state.autoFlipTimer = null;
+    e.target.classList.remove('active');
+    e.target.textContent = 'Auto-Flip (8s)';
+  } else {
+    e.target.classList.add('active');
+    e.target.textContent = 'Stop Auto-Flip';
+    state.autoFlipTimer = setInterval(() => {
+      const maxSpreads = Math.ceil(state.bookPages.length / 2);
+      state.spreadIndex = (state.spreadIndex + 1) % maxSpreads;
+      renderSpread();
+    }, 8000);
+  }
+});
+
+document.getElementById('lbPrev').addEventListener('click', () => openLightbox(state.lbIndex - 1));
+document.getElementById('lbNext').addEventListener('click', () => openLightbox(state.lbIndex + 1));
+document.getElementById('lbClose').addEventListener('click', closeLightbox);
+document.addEventListener('keydown', (e) => {
+  if (document.getElementById('lightbox').classList.contains('open')) {
+    if (e.key === 'Escape') closeLightbox();
+    if (e.key === 'ArrowLeft') openLightbox(state.lbIndex - 1);
+    if (e.key === 'ArrowRight') openLightbox(state.lbIndex + 1);
+  } else if (state.mode === 'book') {
+    if (e.key === 'ArrowLeft') { state.spreadIndex--; renderSpread(); }
+    if (e.key === 'ArrowRight') { state.spreadIndex++; renderSpread(); }
+  }
+});
+
+document.getElementById('playSanctuaryBtn').addEventListener('click', () => {
+  if (state.sanctuaryTracks.length) loadTrack(state.sanctuaryTracks[state.sanctuaryIndex], true);
+});
+document.getElementById('nextSanctuaryBtn').addEventListener('click', () => {
+  if (!state.sanctuaryTracks.length) return;
+  state.sanctuaryIndex = (state.sanctuaryIndex + 1) % state.sanctuaryTracks.length;
+  loadTrack(state.sanctuaryTracks[state.sanctuaryIndex], true);
+});
+document.getElementById('shuffleMoodBtn').addEventListener('click', shuffleRemi);
+
+document.getElementById('pinTrackBtn').addEventListener('click', async () => {
+  if (!state.currentTrack || state.activeSuite === 'all') return;
+  const res = await (await fetch('/api/soundtrack/pin', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ suiteId: state.activeSuite, track: state.currentTrack })
+  })).json();
+  if (res.ok) { state.soundtrack = res.soundtrack; renderSuite(); renderEpDrawer(); }
+});
+
+document.getElementById('sanctuaryDrawerBtn').addEventListener('click', () => openOnlyDrawer('sanctuaryDrawer'));
+document.getElementById('closeSanctuaryDrawer').addEventListener('click', () => document.getElementById('sanctuaryDrawer').classList.remove('open'));
+document.getElementById('searchDrawerBtn').addEventListener('click', () => { openOnlyDrawer('searchDrawer'); searchRemi(); });
+document.getElementById('closeSearchDrawer').addEventListener('click', () => document.getElementById('searchDrawer').classList.remove('open'));
+let sTimer;
+document.getElementById('remiSearchInput').addEventListener('input', () => { clearTimeout(sTimer); sTimer = setTimeout(searchRemi, 220); });
+document.getElementById('remiLikedOnly').addEventListener('change', searchRemi);
+
+document.getElementById('epDrawerBtn').addEventListener('click', () => { openOnlyDrawer('epDrawer'); renderEpDrawer(); });
+document.getElementById('closeEpDrawer').addEventListener('click', () => document.getElementById('epDrawer').classList.remove('open'));
+document.getElementById('exportEpBtn').addEventListener('click', async (e) => {
+  const res = await (await fetch('/api/soundtrack/export', { method: 'POST', headers: {'Content-Type':'application/json'}, body: '{}' })).json();
+  if (res.ok) e.target.textContent = `Exported (${res.pinnedCount}/7)!`;
+});
+
+init();
+</script>
+</body>
+</html>

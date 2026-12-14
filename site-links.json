@@ -1,0 +1,19 @@
+{
+  "hub": "https://zulandratronics.github.io/",
+  "gallery": "./mythtech-aether/",
+  "mythtechAetherVol1Kdp": "",
+  "mythtechAetherVol1Status": "Uploaded to Amazon KDP — Print Edition Pending Review",
+  "indigoNoise": "https://www.amazon.com/dp/B0GZ6TQHWB",
+  "theHouseIsClosed": "https://www.amazon.com/dp/B0HTKJHYTF",
+  "bandcamp": "https://zutelevision.bandcamp.com",
+  "bandcampZenithEye": "https://zutelevision.bandcamp.com/track/z-k-en-n-i-e-th-i-eye",
+  "githubProfile": "https://github.com/Zulandratronics",
+  "mckennaDemo": "https://zulandratronics.github.io/mckenna-coherence-suite/",
+  "mckennaRepo": "https://github.com/Zulandratronics/mckenna-coherence-suite",
+  "mckennaDoi": "https://doi.org/10.5281/zenodo.24412916",
+  "counterweightDemo": "https://zulandratronics.github.io/counterweight/",
+  "counterweightRepo": "https://github.com/Zulandratronics/counterweight",
+  "tacoDemo": "https://zulandratronics.github.io/Taco-AI-File-Sorter/",
+  "tacoRepo": "https://github.com/Zulandratronics/Taco-AI-File-Sorter",
+  "preprint": "https://github.com/Zulandratronics/mckenna-coherence-suite/blob/main/docs/preprint-llm-entity-boundary-degradation.md"
+}
