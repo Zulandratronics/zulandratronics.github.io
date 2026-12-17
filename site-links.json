@@ -1,5 +1,7 @@
 {
-  "hub": "https://zulandratronics.github.io/",
+  "hub": "https://borednotbored.com/",
+  "email": "mailto:zeux@borednotbored.com",
+  "compass": "./compass/",
   "gallery": "./mythtech-aether/",
   "mythtechAetherVol1Kdp": "",
   "mythtechAetherVol1Status": "Uploaded to Amazon KDP — Print Edition Pending Review",
@@ -8,12 +10,14 @@
   "bandcamp": "https://zutelevision.bandcamp.com",
   "bandcampZenithEye": "https://zutelevision.bandcamp.com/track/z-k-en-n-i-e-th-i-eye",
   "githubProfile": "https://github.com/Zulandratronics",
-  "mckennaDemo": "https://zulandratronics.github.io/mckenna-coherence-suite/",
+  "mckennaDemo": "https://borednotbored.com/mckenna-coherence-suite/",
   "mckennaRepo": "https://github.com/Zulandratronics/mckenna-coherence-suite",
   "mckennaDoi": "https://doi.org/10.5281/zenodo.24412916",
-  "counterweightDemo": "https://zulandratronics.github.io/counterweight/",
+  "counterweightDemo": "https://borednotbored.com/counterweight/",
   "counterweightRepo": "https://github.com/Zulandratronics/counterweight",
-  "tacoDemo": "https://zulandratronics.github.io/Taco-AI-File-Sorter/",
+  "counterweightDoi": "https://doi.org/10.5281/zenodo.24575503",
+  "conceptNoteDoi": "https://doi.org/10.5281/zenodo.25264325",
+  "tacoDemo": "https://borednotbored.com/Taco-AI-File-Sorter/",
   "tacoRepo": "https://github.com/Zulandratronics/Taco-AI-File-Sorter",
   "preprint": "https://github.com/Zulandratronics/mckenna-coherence-suite/blob/main/docs/preprint-llm-entity-boundary-degradation.md"
 }

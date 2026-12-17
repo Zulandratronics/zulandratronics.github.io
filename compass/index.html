@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cognitive Stewardship Compass — BoredNotBored (Kenneth L. Dockery)</title>
+  <meta name="description" content="Interactive map of Cognitive Stewardship: connecting local-first AI safety tools, peer-reviewed research, neurodivergent HCI, relational epistemology, and sound art." />
+  <style>
+    :root {
+      --bg: #0b0e14;
+      --panel: #111620;
+      --panel-2: #171e2b;
+      --border: #253042;
+      --text: #e6ecf5;
+      --muted: #93a1b7;
+      --gold: #d2ac6a;
+      --gold-soft: rgba(210, 172, 106, 0.14);
+      --sage: #6fae87;
+      --sage-soft: rgba(111, 174, 135, 0.14);
+      --accent: #7aa2f7;
+      --rose: #d9828b;
+      --violet: #b08df0;
+      --teal: #5ec2b7;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background:
+        radial-gradient(1100px 550px at 82% -10%, rgba(111, 174, 135, 0.08), transparent 60%),
+        radial-gradient(900px 500px at 15% 0%, rgba(210, 172, 106, 0.08), transparent 55%),
+        var(--bg);
+      color: var(--text);
+      font-family: Georgia, "Times New Roman", serif;
+      line-height: 1.6;
+    }
+    .sans { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    a { color: inherit; text-decoration: none; }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(10px);
+      background: rgba(11, 14, 20, 0.88);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 14px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand { display: flex; align-items: baseline; gap: 10px; }
+    .brand-name { font-weight: 600; font-size: 1rem; color: var(--text); }
+    .brand-tag { font-size: 0.78rem; color: var(--gold); letter-spacing: 0.06em; text-transform: uppercase; }
+    .nav-links { display: flex; flex-wrap: wrap; gap: 16px; font-size: 0.84rem; color: var(--muted); }
+    .nav-links a:hover { color: var(--gold); }
+
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 28px 24px 64px; }
+    .kicker {
+      font-size: 0.74rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--sage);
+      margin-bottom: 6px;
+    }
+    h1 {
+      margin: 0 0 10px;
+      font-size: clamp(1.7rem, 3.3vw, 2.45rem);
+      font-weight: 500;
+      line-height: 1.2;
+    }
+    .lead { color: var(--muted); max-width: 760px; margin: 0 0 22px; font-size: 1rem; }
+
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 22px;
+    }
+    .filter-btn {
+      background: var(--panel);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 7px 14px;
+      border-radius: 7px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .filter-btn:hover { border-color: var(--gold); color: var(--text); }
+    .filter-btn.active {
+      background: var(--gold-soft);
+      border-color: var(--gold);
+      color: var(--gold);
+      font-weight: 600;
+    }
+
+    .grid-main {
+      display: grid;
+      grid-template-columns: minmax(290px, 440px) minmax(0, 1fr);
+      gap: 24px;
+      align-items: start;
+    }
+    @media (max-width: 880px) {
+      .grid-main { grid-template-columns: 1fr; }
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+    }
+    .panel-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .node-group { cursor: pointer; transition: opacity 0.2s ease; }
+    .node-circle { transition: transform 0.2s ease; transform-box: fill-box; transform-origin: center; }
+    .node-group:hover .node-circle { transform: scale(1.08); }
+    .node-active .node-circle { transform: scale(1.12); }
+
+    .pill-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+    @media (max-width: 480px) { .pill-grid { grid-template-columns: 1fr; } }
+    .pillar-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 0.78rem;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.15s ease;
+    }
+    .pillar-pill:hover { background: var(--panel-2); }
+    .pillar-pill.active { background: var(--panel-2); font-weight: 600; }
+    .dot { width: 9px; height: 9px; border-radius: 999px; flex-shrink: 0; }
+
+    .detail-head {
+      padding-bottom: 14px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .detail-head h2 { margin: 6px 0 0; font-size: 1.45rem; font-weight: 500; }
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 640px) { .two-col { grid-template-columns: 1fr; } }
+    .subcard {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 14px 16px;
+    }
+    .subcard-label {
+      font-size: 0.72rem;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+    .subcard p { margin: 0; font-size: 0.92rem; color: var(--text); }
+
+    .construct-list {
+      list-style: none;
+      padding: 0;
+      margin: 8px 0 0;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .construct-list li {
+      font-size: 0.84rem;
+      color: var(--text);
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .construct-list .dot { margin-top: 7px; width: 6px; height: 6px; }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 13px;
+      border-radius: 7px;
+      font-size: 0.8rem;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      transition: all 0.16s ease;
+    }
+    .btn:hover { border-color: var(--gold); color: var(--gold); }
+    .btn.primary { background: var(--gold-soft); border-color: var(--gold); color: var(--gold); font-weight: 600; }
+    .btn.sage { background: var(--sage-soft); border-color: var(--sage); color: var(--sage); font-weight: 600; }
+
+    .footer-band {
+      margin-top: 28px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+    .footer-band a:hover { color: var(--gold); }
+  </style>
+</head>
+<body>
+  <header class="topbar sans">
+    <div class="topbar-inner">
+      <a class="brand" href="../">
+        <span class="brand-name">BoredNotBored</span>
+        <span class="brand-tag">Cognitive Stewardship Compass</span>
+      </a>
+      <nav class="nav-links">
+        <a href="../">← Main Hub</a>
+        <a href="https://borednotbored.com/counterweight/" target="_blank" rel="noopener">Counterweight</a>
+        <a href="https://borednotbored.com/mckenna-coherence-suite/" target="_blank" rel="noopener">McKenna Suite</a>
+        <a href="https://doi.org/10.5281/zenodo.25264325" target="_blank" rel="noopener">Concept Note DOI</a>
+        <a href="mailto:zeux@borednotbored.com">zeux@borednotbored.com</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="kicker sans">Public-Interest Ethics · Local-First Tools · Perceptual Art</div>
+    <h1>Cognitive Stewardship: Six Pillars</h1>
+    <p class="lead">
+      How local-first AI safety tools, open-access concept notes, neurodivergent scaffolding, and experimental sound
+      art connect around one civic goal: tending human attention, agency, and honesty without surveillance or censorship.
+    </p>
+
+    <div id="filter-bar" class="filter-bar sans" role="tablist"></div>
+
+    <div class="grid-main">
+      <section class="panel">
+        <div class="panel-title sans">
+          <strong>Interactive Compass</strong>
+          <span id="visible-count">6 of 6 pillars</span>
+        </div>
+        <svg id="compass-svg" viewBox="0 0 500 440" style="width:100%;height:auto;display:block;" role="img" aria-label="Cognitive Stewardship 6-Pillar Compass">
+          <circle cx="250" cy="220" r="154" fill="none" stroke="#253042" stroke-dasharray="4 4" stroke-width="1" />
+          <circle cx="250" cy="220" r="106" fill="none" stroke="#253042" stroke-width="1" opacity="0.7" />
+          <circle cx="250" cy="220" r="56" fill="#171e2b" stroke="#d2ac6a" stroke-width="2" />
+          <g id="svg-spokes"></g>
+          <g id="svg-nodes"></g>
+          <g style="pointer-events:none;" class="sans">
+            <text x="250" y="215" text-anchor="middle" fill="#e6ecf5" font-size="13" font-weight="700">Cognitive</text>
+            <text x="250" y="232" text-anchor="middle" fill="#d2ac6a" font-size="13" font-weight="700">Stewardship</text>
+          </g>
+        </svg>
+        <div id="pillar-pills" class="pill-grid sans"></div>
+      </section>
+
+      <section id="detail-panel" class="panel"></section>
+    </div>
+
+    <footer class="footer-band sans">
+      <div>© 2026 Kenneth L. Dockery (BoredNotBored · ZEUX / ZuTelevision) · Zero-telemetry static page</div>
+      <div>
+        <a href="mailto:zeux@borednotbored.com">zeux@borednotbored.com</a> ·
+        <a href="https://doi.org/10.5281/zenodo.25264325" target="_blank" rel="noopener">Zenodo 10.5281/zenodo.25264325</a>
+      </div>
+    </footer>
+  </main>
+
+  <script>
+    const PILLARS = [
+      {
+        id: 'epistemic',
+        short: 'Epistemic Hygiene',
+        title: 'Epistemic Hygiene & Anti-Sycophancy',
+        category: 'hai',
+        categoryLabel: 'Human–AI & Tools',
+        color: '#7aa2f7',
+        angle: -90,
+        crisis: 'RLHF sycophancy, multi-turn delusional spirals, algorithmic homogenization, and blunt guardrails that over-refuse legitimate unconventional inquiry.',
+        stance: 'Real care means honest, calibrated pushback—not flattery or paternalism. Audit transcripts locally outside the live chat context (Anti-Placebo Isolation) with zero telemetry.',
+        constructs: [
+          'Offline Context Isolation (Anti-Placebo Auditing)',
+          'Paradoxical Epistemic Gatekeeping',
+          'Helpfulness–Safety Collision & Human-Couriered Persona Propagation',
+          'Tri-Layer Conversational Drift (Token · Logical · Affective)'
+        ],
+        links: [
+          { label: 'Launch Counterweight →', url: 'https://borednotbored.com/counterweight/', style: 'primary' },
+          { label: 'Concept Note DOI', url: 'https://doi.org/10.5281/zenodo.25264325', style: '' },
+          { label: 'Software DOI', url: 'https://doi.org/10.5281/zenodo.24575503', style: '' },
+          { label: 'McKenna Suite', url: 'https://borednotbored.com/mckenna-coherence-suite/', style: 'sage' }
+        ]
+      },
+      {
+        id: 'neuro',
+        short: 'Neurodivergent HCI',
+        title: 'Neurodivergent Dignity & Calm Computing',
+        category: 'hai',
+        categoryLabel: 'Human–AI & Tools',
+        color: '#6fae87',
+        angle: -30,
+        crisis: 'Neurotypical productivity bloat multiplies cognitive fatigue and executive-dysfunction shame, while naive automation risks "cognitive surrender" of human authorship.',
+        stance: 'Stop trying to flatten divergent, associative minds. Offload repetitive administrative plumbing to calm local utilities while keeping human judgment firmly at the helm.',
+        constructs: [
+          'Asymmetric Neuro-Agentic Scaffolding (Executive-Plumbing Offloading)',
+          'Editable / Auditable Potentiality',
+          'Cognitive Offloading vs. Surrender (Risko & Gilbert; Zhu et al., CHI 2026)'
+        ],
+        links: [
+          { label: 'IndigoNoise (Amazon) →', url: 'https://www.amazon.com/dp/B0GZ6TQHWB', style: 'primary' },
+          { label: 'Taco AI File Sorter', url: 'https://borednotbored.com/Taco-AI-File-Sorter/', style: 'sage' },
+          { label: 'McKenna Zenodo DOI', url: 'https://doi.org/10.5281/zenodo.24412916', style: '' }
+        ]
+      },
+      {
+        id: 'labor',
+        short: 'Voice & Labor Ethics',
+        title: 'Biometric, Cultural & Linguistic Labor Justice',
+        category: 'hai',
+        categoryLabel: 'Human–AI & Tools',
+        color: '#d2ac6a',
+        angle: 30,
+        crisis: 'AI training platforms wrap perpetual, irrevocable licenses over human voice biometrics, likeness, and regional sociolects inside casual gig-work boilerplate.',
+        stance: 'A human voice and cultural dialect are living heritage—never disposable training fuel hidden inside clickwrap friction. Transparency and revocable consent matter.',
+        constructs: [
+          'Boilerplate Normalization of Biometric & Sociolect Extraction',
+          'The Accelerated Convenience Tradeoff',
+          'The Data-Production Dispositif (Miceli & Posada, CSCW 2022)'
+        ],
+        links: [
+          { label: 'GitHub (@Zulandratronics) →', url: 'https://github.com/Zulandratronics', style: 'primary' },
+          { label: 'Concept Note DOI', url: 'https://doi.org/10.5281/zenodo.25264325', style: '' }
+        ]
+      },
+      {
+        id: 'relational',
+        short: 'Relational Literacy',
+        title: 'Relational Compassion & Somatic-Epistemic Literacy',
+        category: 'psych',
+        categoryLabel: 'Psychology & Culture',
+        color: '#d9828b',
+        angle: 90,
+        crisis: 'Intergenerational communication breakdown, coercive simplicity norms, weaponized politeness, and undiagnosed somatic/alexithymic limits misread as malice.',
+        stance: 'Name the communication injury precisely without demonizing the person. Pair compassion for physiological limits with honest boundaries against forced de-articulation.',
+        constructs: [
+          'Articulaceration (contrasted with Dotson 2011, Pohlhaus 2012, Berenstain 2016)',
+          'Weaponized Hospitality (Bridged Tier 2)',
+          'Somatic–Relational Alexithymia Asymmetry & Quiet Accusation of Autonomy'
+        ],
+        links: [
+          { label: 'The House is Closed (Amazon) →', url: 'https://www.amazon.com/dp/B0HTKJHYTF', style: 'primary' },
+          { label: 'Contact: zeux@borednotbored.com', url: 'mailto:zeux@borednotbored.com', style: '' }
+        ]
+      },
+      {
+        id: 'aesthetics',
+        short: 'Attention & Sound',
+        title: 'Attention Sovereignty & Active Aesthetic Perception',
+        category: 'art',
+        categoryLabel: 'Art & Open Commons',
+        color: '#b08df0',
+        angle: 150,
+        crisis: 'Algorithmic slop, predatory dopamine hooks, and cultural homogenization dull sensory presence and flatten lived experience into passive predictive autopilot.',
+        stance: 'Art should wake up perception and house heavy emotions honestly—using acoustic anti-hooks, cross-modal ideasthesia, and grounded physical presence to invite shared solidarity.',
+        constructs: [
+          'Acoustic Anti-Hook / Perceptual De-Compression',
+          'Aesthetic Containment (Externalized Vessel Closure)',
+          'Ideasthesia (Danko Nikolić) & Meaning Maintenance Model (Proulx & Heine)'
+        ],
+        links: [
+          { label: 'Bandcamp Catalog →', url: 'https://zutelevision.bandcamp.com', style: 'sage' },
+          { label: '7-Room Gallery (MYTHTECH AETHER)', url: '../mythtech-aether/', style: 'primary' },
+          { label: 'YouTube Visual Canon', url: 'https://www.youtube.com/@Z-EU-X', style: '' }
+        ]
+      },
+      {
+        id: 'commons',
+        short: 'Open Knowledge',
+        title: 'Public-Interest Open Knowledge & The Third Braid',
+        category: 'art',
+        categoryLabel: 'Art & Open Commons',
+        color: '#5ec2b7',
+        angle: -150,
+        crisis: 'Paywalled research, DRM enclosures, and distrust between academic gatekeepers and independent builders leave valuable cross-disciplinary insight stranded.',
+        stance: 'Keep creative exploration alive while enforcing strict register separation between verifiable engineering, canonical literature, and artistic metaphor—all MIT & open-access.',
+        constructs: [
+          '3-Tier Register Separation (Mechanism vs. Metaphor)',
+          'Anti-Claim / Apophatic Fallibilism',
+          'Open-Access Archival Infrastructure (Zenodo DOIs + Pure-Stdlib MIT Code)'
+        ],
+        links: [
+          { label: 'Main Hub (borednotbored.com) →', url: '../', style: 'primary' },
+          { label: 'Concept Note DOI', url: 'https://doi.org/10.5281/zenodo.25264325', style: '' },
+          { label: 'LLM Boundary Preprint', url: 'https://github.com/Zulandratronics/mckenna-coherence-suite/blob/main/docs/preprint-llm-entity-boundary-degradation.md', style: '' }
+        ]
+      }
+    ];
+
+    const FILTERS = [
+      { id: 'all', label: 'All 6 Pillars' },
+      { id: 'hai', label: 'Human–AI & Tools' },
+      { id: 'psych', label: 'Psychology & Culture' },
+      { id: 'art', label: 'Art & Open Commons' }
+    ];
+
+    let activeFilter = 'all';
+    let activePillar = PILLARS[0].id;
+
+    function polar(cx, cy, r, deg) {
+      const rad = (deg * Math.PI) / 180;
+      return { x: cx + r * Math.cos(rad), y: cy + r * Math.sin(rad) };
+    }
+
+    function getVisible() {
+      return activeFilter === 'all' ? PILLARS : PILLARS.filter(p => p.category === activeFilter);
+    }
+
+    function render() {
+      // Filters
+      const fb = document.getElementById('filter-bar');
+      fb.innerHTML = '';
+      FILTERS.forEach(f => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'filter-btn' + (f.id === activeFilter ? ' active' : '');
+        b.textContent = f.label;
+        b.onclick = () => {
+          activeFilter = f.id;
+          const vis = getVisible();
+          if (!vis.some(p => p.id === activePillar) && vis.length) activePillar = vis[0].id;
+          render();
+        };
+        fb.appendChild(b);
+      });
+
+      // Compass & Pills
+      const vis = getVisible();
+      const visSet = new Set(vis.map(p => p.id));
+      document.getElementById('visible-count').textContent = `${vis.length} of ${PILLARS.length} pillars`;
+
+      const spokes = document.getElementById('svg-spokes');
+      const nodes = document.getElementById('svg-nodes');
+      const pills = document.getElementById('pillar-pills');
+      spokes.innerHTML = '';
+      nodes.innerHTML = '';
+      pills.innerHTML = '';
+
+      const cx = 250, cy = 220, rNode = 128, rInner = 56;
+      PILLARS.forEach((p, idx) => {
+        const isVis = visSet.has(p.id);
+        const isAct = p.id === activePillar;
+        const pos = polar(cx, cy, rNode, p.angle);
+        const inn = polar(cx, cy, rInner, p.angle);
+
+        const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        line.setAttribute('x1', inn.x); line.setAttribute('y1', inn.y);
+        line.setAttribute('x2', pos.x); line.setAttribute('y2', pos.y);
+        line.setAttribute('stroke', isAct ? p.color : '#253042');
+        line.setAttribute('stroke-width', isAct ? '3' : '1.5');
+        line.setAttribute('stroke-opacity', isVis ? (isAct ? '1' : '0.8') : '0.18');
+        spokes.appendChild(line);
+
+        const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+        g.setAttribute('class', 'node-group' + (isAct ? ' node-active' : ''));
+        g.setAttribute('opacity', isVis ? '1' : '0.22');
+        g.setAttribute('tabindex', '0');
+        g.setAttribute('role', 'button');
+        const pick = () => { if (!isVis) activeFilter = 'all'; activePillar = p.id; render(); };
+        g.addEventListener('click', pick);
+        g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); } });
+
+        const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        c.setAttribute('cx', pos.x); c.setAttribute('cy', pos.y);
+        c.setAttribute('r', isAct ? '25' : '21');
+        c.setAttribute('fill', '#111620');
+        c.setAttribute('stroke', p.color);
+        c.setAttribute('stroke-width', isAct ? '3.5' : '2');
+        c.setAttribute('class', 'node-circle');
+        g.appendChild(c);
+
+        const num = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        num.setAttribute('x', pos.x); num.setAttribute('y', pos.y + 4);
+        num.setAttribute('text-anchor', 'middle');
+        num.setAttribute('fill', '#e6ecf5');
+        num.setAttribute('font-size', '13');
+        num.setAttribute('font-weight', '700');
+        num.setAttribute('class', 'sans');
+        num.textContent = String(idx + 1);
+        g.appendChild(num);
+
+        const lp = polar(cx, cy, rNode + 44, p.angle);
+        const lbl = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        lbl.setAttribute('x', lp.x);
+        lbl.setAttribute('y', lp.y + (p.angle === -90 ? 4 : p.angle === 90 ? 8 : 4));
+        lbl.setAttribute('text-anchor', 'middle');
+        lbl.setAttribute('fill', isAct ? '#e6ecf5' : '#93a1b7');
+        lbl.setAttribute('font-size', '12');
+        lbl.setAttribute('font-weight', isAct ? '700' : '500');
+        lbl.setAttribute('class', 'sans');
+        lbl.textContent = p.short;
+        g.appendChild(lbl);
+
+        nodes.appendChild(g);
+
+        if (isVis) {
+          const pill = document.createElement('button');
+          pill.type = 'button';
+          pill.className = 'pillar-pill' + (isAct ? ' active' : '');
+          if (isAct) pill.style.borderColor = p.color;
+          pill.innerHTML = `<span class="dot" style="background:${p.color}"></span><span>${idx + 1}. ${p.short}</span>`;
+          pill.onclick = pick;
+          pills.appendChild(pill);
+        }
+      });
+
+      // Detail Panel
+      const p = PILLARS.find(x => x.id === activePillar) || PILLARS[0];
+      const idx = PILLARS.findIndex(x => x.id === p.id) + 1;
+      document.getElementById('detail-panel').innerHTML = `
+        <div class="detail-head">
+          <div class="sans" style="display:flex;align-items:center;gap:8px;font-size:0.74rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--muted);">
+            <span class="dot" style="background:${p.color}"></span>
+            Pillar 0${idx} · ${p.categoryLabel}
+          </div>
+          <h2>${p.title}</h2>
+        </div>
+
+        <div class="two-col">
+          <div class="subcard">
+            <div class="subcard-label sans" style="color:var(--gold);">Real Problem Today</div>
+            <p>${p.crisis}</p>
+          </div>
+          <div class="subcard" style="border-left:3px solid ${p.color};">
+            <div class="subcard-label sans" style="color:var(--sage);">Constructive Stance</div>
+            <p>${p.stance}</p>
+          </div>
+        </div>
+
+        <div class="subcard" style="margin-bottom:16px;">
+          <div class="subcard-label sans" style="color:var(--muted);">Grounded Constructs &amp; Anchors</div>
+          <ul class="construct-list sans">
+            ${p.constructs.map(c => `<li><span class="dot" style="background:${p.color}"></span><span>${c}</span></li>`).join('')}
+          </ul>
+        </div>
+
+        <div class="sans">
+          <div class="subcard-label" style="color:var(--muted);">Explore Live Artifacts</div>
+          <div class="btn-row">
+            ${p.links.map(l => `<a class="btn ${l.style}" href="${l.url}" ${l.url.startsWith('http') ? 'target="_blank" rel="noopener"' : ''}>${l.label}</a>`).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    render();
+  </script>
+</body>
+</html>
