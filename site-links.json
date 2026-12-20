@@ -1,6 +1,11 @@
 {
   "hub": "https://borednotbored.com/",
   "email": "mailto:zeux@borednotbored.com",
+  "instagram": "https://www.instagram.com/borednotboredofficial/",
+  "facebook": "https://www.facebook.com/borednotboredofficial/",
+  "souna": "https://www.souna.app/artist/zutelevision",
+  "sounaCellsChild": "https://www.souna.app/artist/thecellschild",
+  "sounaTragicAeon": "https://www.souna.app/artist/tragicaeon",
   "compass": "./compass/",
   "gallery": "./mythtech-aether/",
   "mythtechAetherVol1Kdp": "",
